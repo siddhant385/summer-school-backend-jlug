@@ -5,6 +5,11 @@ from supabase import create_client, Client
 from .config import settings
 # Import your logger setup function
 from .logger import setup_logger
+import os
+
+os.environ["HTTP_PROXY"] = "http://proxy.server:3128"
+os.environ["HTTPS_PROXY"] = "http://proxy.server:3128"
+
 
 # Set up the logger for this module
 log = setup_logger(__name__)

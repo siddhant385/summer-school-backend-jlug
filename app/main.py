@@ -17,7 +17,8 @@ app = FastAPI(
     description="🎓 Summer School Backend API for JLUG - Workshop Management System",
     version="1.0.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    redirect_slashes=False
 )
 
 # --- Middleware Setup ---
@@ -54,7 +55,7 @@ app.include_router(api_router, prefix="/api/v1")
 def read_root():
     """
     🏠 Welcome endpoint with comprehensive API information
-    
+
     Returns:
     - Welcome message with app details
     - Available API endpoints
@@ -63,9 +64,9 @@ def read_root():
     """
     from datetime import datetime
     from zoneinfo import ZoneInfo
-    
+
     current_time = datetime.now(ZoneInfo("Asia/Kolkata"))
-    
+
     return {
         "message": f"🎓 Welcome to {settings.APP_NAME}!",
         "description": "Summer School Backend API for JLUG Workshop Management System",
@@ -97,7 +98,7 @@ def read_root():
             "4": "Explore /api/v1/workshops for workshop management"
         },
         "features": [
-            "🔑 JWT Authentication with Supabase", 
+            "🔑 JWT Authentication with Supabase",
             "🎪 Workshop Management System",
             "📝 User Workshop Registration (Guest + Registered)",
             "📋 Assignment Submission & Grading System",

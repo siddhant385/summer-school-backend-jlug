@@ -6,12 +6,12 @@ from app.schemas.assignment import (
     AssignmentResponse, AssignmentListResponse, AssignmentStats,
     AssignmentStatus
 )
+from app.services.workshop import WorkshopService
 from app.schemas.response import ResponseModel
 from uuid import UUID
 from typing import List, Optional, Dict, Any
 from fastapi.concurrency import run_in_threadpool
 from supabase import Client
-
 log = setup_logger(__name__)
 
 # Constants
@@ -19,7 +19,7 @@ DEFAULT_LIMIT = 20
 MAX_LIMIT = 100
 
 class AssignmentService:
-    
+
     @staticmethod
     def _validate_pagination(limit: int, offset: int) -> tuple[int, int]:
         """Validate pagination parameters"""
@@ -32,7 +32,7 @@ class AssignmentService:
         """Simple assignment creation when user enrolls in workshop"""
         try:
             db = get_db()
-            
+
             # Check if assignment already exists
             existing = await run_in_threadpool(
                 lambda: db.table("assignments").select("id")
@@ -45,9 +45,12 @@ class AssignmentService:
                 return True
 
             # Create simple assignment
+            workshop = WorkshopService.get_workshop_by_id(workshop_id)
+
             assignment_data = {
                 "user_id": str(user_id),
                 "workshop_id": str(workshop_id),
+                "title": workshop.title,
                 "status": AssignmentStatus.PENDING.value
             }
 
@@ -71,7 +74,7 @@ class AssignmentService:
         """User submits their assignment"""
         try:
             db = get_db()
-            
+
             # Find user's assignment for this workshop
             existing = await run_in_threadpool(
                 lambda: db.table("assignments").select("*")
@@ -125,7 +128,7 @@ class AssignmentService:
         """Admin grades assignment with feedback and marks"""
         try:
             db = get_db()
-            
+
             # Check if assignment exists
             existing = await run_in_threadpool(
                 lambda: db.table("assignments").select("*").eq("id", assignment_id).execute()
@@ -175,7 +178,7 @@ class AssignmentService:
         """Get specific assignment by ID"""
         try:
             db = get_db()
-            
+
             result = await run_in_threadpool(
                 lambda: db.table("assignments").select("*").eq("id", assignment_id).execute()
             )
@@ -284,7 +287,7 @@ class AssignmentService:
         """Get user's assignment for specific workshop"""
         try:
             db = get_db()
-            
+
             result = await run_in_threadpool(
                 lambda: db.table("assignments").select("*")
                 .eq("user_id", str(user_id))
@@ -329,11 +332,11 @@ class AssignmentService:
             if status:
                 query = query.eq("status", status.value)
                 count_query = count_query.eq("status", status.value)
-            
+
             if workshop_id:
                 query = query.eq("workshop_id", str(workshop_id))
                 count_query = count_query.eq("workshop_id", str(workshop_id))
-            
+
             if user_id:
                 query = query.eq("user_id", str(user_id))
                 count_query = count_query.eq("user_id", str(user_id))
