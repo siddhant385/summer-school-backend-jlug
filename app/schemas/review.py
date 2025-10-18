@@ -44,6 +44,7 @@ class ReviewWithUser(BaseModel):
     review_description: Optional[str] = None
     rating: Optional[int] = None
     workshop_id: Optional[UUID] = None
+    title: Optional[str] = None
     user: Optional[User] = None
 
     class Config:

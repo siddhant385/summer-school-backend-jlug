@@ -1,6 +1,7 @@
 # app/services/review.py
 from app.core.logger import setup_logger
 from app.core.db import get_db
+from app.schemas import review
 from app.schemas.review import (
     Review, ReviewCreate, ReviewUpdate, ReviewWithUser, 
     ReviewOperationResponse, ReviewListResponse
@@ -198,7 +199,7 @@ class ReviewService:
             
             result = await run_in_threadpool(
                 lambda: db.table("reviews").select(
-                    "*, users(id, name, email, profile_pic_url, created_at, role)"
+                    "*, users(id, name, email, profile_pic_url, created_at, role), workshops(id, title)"
                 ).eq("user_id", str(user_id))
                 .order("created_at", desc=True)
                 .range(offset, offset + limit - 1).execute()
@@ -212,8 +213,10 @@ class ReviewService:
             reviews_with_user = []
             for review_data in result.data:
                 user_data = review_data.pop('users', None)
+                workshops = review_data.pop('workshops',None)
                 user = User(**user_data) if user_data else None
-                review_with_user = ReviewWithUser(**review_data, user=user)
+                title = workshops.get("title","Review")
+                review_with_user = ReviewWithUser(**review_data, user=user, title=title)
                 reviews_with_user.append(review_with_user)
 
             return ResponseModel(
